@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: sentinelpay-app
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+
+  # The verification script adds and removes its isolated target at runtime. An empty directory
+  # contributes no target and therefore creates no permanent false alert.
+  - job_name: sentinelpay-observability-drill
+    metrics_path: /actuator/prometheus
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/*.json"]
+        refresh_interval: 5s

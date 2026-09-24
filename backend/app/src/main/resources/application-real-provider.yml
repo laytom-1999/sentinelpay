@@ -1,0 +1,28 @@
+spring:
+  config:
+    activate:
+      on-profile: real-provider
+  ai:
+    model:
+      chat: openai
+      embedding: openai
+    retry:
+      max-attempts: 1
+    openai:
+      base-url: ${SENTINELPAY_AI_BASE_URL:https://api.openai.com}
+      api-key: ${SENTINELPAY_AI_API_KEY}
+      chat:
+        options:
+          model: ${SENTINELPAY_AI_MODEL:gpt-4.1-mini}
+          temperature: 0
+      embedding:
+        options:
+          model: ${SENTINELPAY_AI_EMBEDDING_MODEL:text-embedding-3-small}
+          dimensions: 256
+
+sentinelpay:
+  agent:
+    provider:
+      name: ${SENTINELPAY_AI_PROVIDER:openai-compatible}
+      model: ${SENTINELPAY_AI_MODEL:gpt-4.1-mini}
+      timeout: ${SENTINELPAY_AI_TIMEOUT:20s}

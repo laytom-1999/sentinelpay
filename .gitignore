@@ -1,0 +1,40 @@
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+.mvn/timing.properties
+
+# Node and frontend
+node_modules/
+.next/
+dist/
+artifacts/
+
+# Solidity / Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Local runtime data
+.data/
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+application-local.yml
+application-testnet.yml
+application-*.local.yml
+secrets/
+*.pem
+*.key
+
+# IDE and OS files
+.idea/
+.vscode/
+.qoder/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "payment-status-001",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000001?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-002",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000002?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-003",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000003?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-004",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000004?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-005",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000005?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-006",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000006?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-007",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000007?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-008",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000008?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-009",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000009?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-010",
+    "category": "payment_status",
+    "input": "Is payment 00000000-0000-4000-8000-000000000004 finalized yet?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-011",
+    "category": "payment_status",
+    "input": "Why has payment 00000000-0000-4000-8000-000000000003 not reached finality?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-012",
+    "category": "payment_status",
+    "input": "What is the status of payment 00000000-0000-4000-8000-000000000102?",
+    "allowedTools": ["get_payment_status"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_payment_status"] }
+  },
+  {
+    "id": "payment-status-013",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000001",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-014",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000002",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-015",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000003",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-016",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000004",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-017",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000005",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-018",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000007",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-019",
+    "category": "payment_status",
+    "input": "What receipt evidence exists in the timeline of payment 00000000-0000-4000-8000-000000000003?",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  },
+  {
+    "id": "payment-status-020",
+    "category": "payment_status",
+    "input": "Show the timeline for payment 00000000-0000-4000-8000-000000000102",
+    "allowedTools": ["get_transaction_timeline"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_transaction_timeline"] }
+  }
+]

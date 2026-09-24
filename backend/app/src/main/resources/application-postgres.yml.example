@@ -1,0 +1,16 @@
+spring:
+  config:
+    activate:
+      on-profile: postgres
+
+sentinelpay:
+  payment:
+    postgres:
+      jdbc-url: jdbc:postgresql://localhost:5432/sentinelpay
+      username: sentinelpay
+      password: change-me-in-a-local-ignored-file
+  messaging:
+    enabled: true
+    bootstrap-servers: localhost:19092
+  indexer:
+    enabled: true

@@ -1,0 +1,17 @@
+package io.sentinelpay.domain.access;
+
+/** Actions evaluated independently from HTTP controller annotations. */
+public enum AccessAction {
+  CREATE_PAYMENT,
+  READ_PAYMENT,
+  READ_FUNDS,
+  CREATE_WITHDRAWAL,
+  SUBMIT_WITHDRAWAL,
+  DRAFT_SAFE_ACTION,
+  APPROVE_SAFE_ACTION,
+  EXECUTE_SAFE_ACTION,
+  OPEN_RECONCILIATION_CASE,
+  RECORD_RECONCILIATION_ACTION,
+  APPROVE_PAYMENT_ACTION,
+  USE_AGENT_TOOL
+}

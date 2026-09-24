@@ -1,0 +1,53 @@
+spring:
+  config:
+    activate:
+      on-profile: testnet
+
+# Copy to the ignored application-testnet.yml only for public testnet development. Use a personal
+# RPC URL supplied through the environment, never commit it here. Outgoing transactions are off
+# until explicitly enabled, and SENTINEL_SIGNER_PRIVATE_KEY must remain environment-only.
+sentinel:
+  chain:
+    rpc-url: replace-with-a-testnet-rpc-url
+    secondary-rpc-url: ${SENTINEL_CHAIN_SECONDARY_RPC_URL:}
+    chain-id: 84532
+    finality-confirmations: 3
+    payment-router-address: replace-with-a-deployed-testnet-router-address
+    mock-usdc-address: replace-with-a-deployed-testnet-mock-usdc-address
+    outgoing-transactions-enabled: false
+  testnet:
+    faucet-url: replace-with-a-public-faucet-url
+
+sentinelpay:
+  funds:
+    assets:
+      - chain-id: 84532
+        token-address: replace-with-an-allow-listed-testnet-erc20-address
+        decimals: 6
+        symbol: testUSDC
+    deposit-addresses:
+      - merchant-id: demo-merchant
+        wallet-reference: testnet-demo-wallet
+        chain-id: 84532
+        address: replace-with-a-preconfigured-testnet-address
+  withdrawals:
+    tracking-enabled: true
+    poll-delay-ms: 1000
+    receipt-timeout: 60s
+    maximum-amount-atomic: 1000000000000000000000000
+  # Enable only for a disposable demo wallet and reviewed test-token/recipient allow-lists.
+  safe-action:
+    enabled: false
+    kill-switch: false
+    policy-version: testnet-safe-erc20-v1
+    allowed-chain-ids: [84532]
+    allowed-signer-addresses: [replace-with-the-testnet-demo-wallet-address]
+    allowed-token-addresses: [replace-with-an-allow-listed-testnet-erc20-address]
+    allowed-recipient-addresses: [replace-with-one-testnet-demo-recipient-address]
+    maximum-single-amount-atomic: 1000000
+    maximum-cumulative-amount-atomic: 5000000
+    maximum-gas-limit: 200000
+    maximum-priority-fee-per-gas: 5000000000
+    maximum-fee-per-gas: 200000000000
+    approval-ttl: 5m
+    execution-lease: 30s

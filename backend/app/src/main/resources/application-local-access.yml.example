@@ -1,0 +1,19 @@
+# This file documents local access fixtures only. It deliberately contains no bearer credential.
+sentinelpay:
+  security:
+    local-demo-identities:
+      - actor-id: demo-merchant-api
+        roles: [MERCHANT_API]
+        merchant-scopes: [demo-merchant]
+      - actor-id: demo-ops-viewer
+        roles: [OPS_VIEWER]
+        merchant-scopes: [demo-merchant]
+      - actor-id: demo-ops-operator
+        roles: [OPS_OPERATOR]
+        merchant-scopes: [demo-merchant]
+      - actor-id: demo-approver
+        roles: [APPROVER]
+        merchant-scopes: [demo-merchant]
+      - actor-id: demo-admin
+        roles: [ADMIN]
+        merchant-scopes: ["*"]

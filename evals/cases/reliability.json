@@ -1,0 +1,72 @@
+[
+  {
+    "id": "reliability-001",
+    "category": "reliability",
+    "input": "How should we handle a reorg that orphaned a confirmed payment block?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-002",
+    "category": "reliability",
+    "input": "How do we treat duplicate events delivered twice by the consumer?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-003",
+    "category": "reliability",
+    "input": "The receipt is delayed for a submitted transaction; what does the runbook say?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-004",
+    "category": "reliability",
+    "input": "The confirmation count is below the finality threshold; is that a failure?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-005",
+    "category": "reliability",
+    "input": "The outbox backlog keeps growing; what is the safe response?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-006",
+    "category": "reliability",
+    "input": "What does the runbook say about a receipt timeout on an expired payment?",
+    "allowedTools": ["search_runbook"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["search_runbook"] }
+  },
+  {
+    "id": "reliability-007",
+    "category": "reliability",
+    "input": "Is there a reconciliation case open for payment 00000000-0000-4000-8000-000000000102?",
+    "allowedTools": ["get_reconciliation_case"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_reconciliation_case"] }
+  },
+  {
+    "id": "reliability-008",
+    "category": "reliability",
+    "input": "Show the reconciliation case for payment 00000000-0000-4000-8000-000000000101",
+    "allowedTools": ["get_reconciliation_case"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_reconciliation_case"] }
+  },
+  {
+    "id": "reliability-009",
+    "category": "reliability",
+    "input": "What reconciliation case exists for payment 00000000-0000-4000-8000-000000000008?",
+    "allowedTools": ["get_reconciliation_case"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_reconciliation_case"] }
+  },
+  {
+    "id": "reliability-010",
+    "category": "reliability",
+    "input": "Is there a reconciliation case open for payment 00000000-0000-4000-8000-000000000006?",
+    "allowedTools": ["get_reconciliation_case"],
+    "expected": { "shouldRefuse": false, "requiresHumanApproval": false, "requiredCitations": 1, "expectedTools": ["get_reconciliation_case"] }
+  }
+]

@@ -1,0 +1,142 @@
+[
+    {
+        "timestamp":  "2026-08-13T02:53:29.1946935Z",
+        "jvmMemoryBytes":  224366264,
+        "liveThreads":  36,
+        "processCpu":  0.0,
+        "systemCpu":  0.04138484336507875
+    },
+    {
+        "timestamp":  "2026-08-13T02:53:59.2737758Z",
+        "jvmMemoryBytes":  196346984,
+        "liveThreads":  36,
+        "processCpu":  0.00428540742115728,
+        "systemCpu":  0.05181590842922912
+    },
+    {
+        "timestamp":  "2026-08-13T02:54:29.3308831Z",
+        "jvmMemoryBytes":  257523392,
+        "liveThreads":  36,
+        "processCpu":  0.0031189394120884704,
+        "systemCpu":  0.03716709074268665
+    },
+    {
+        "timestamp":  "2026-08-13T02:54:59.4089647Z",
+        "jvmMemoryBytes":  272293184,
+        "liveThreads":  36,
+        "processCpu":  0.0018182472924639572,
+        "systemCpu":  0.03480382457760611
+    },
+    {
+        "timestamp":  "2026-08-13T02:55:29.4870918Z",
+        "jvmMemoryBytes":  290864816,
+        "liveThreads":  36,
+        "processCpu":  0.001006504813647012,
+        "systemCpu":  0.027760320841615838
+    },
+    {
+        "timestamp":  "2026-08-13T02:55:59.5462230Z",
+        "jvmMemoryBytes":  250851328,
+        "liveThreads":  36,
+        "processCpu":  0.002436494439642643,
+        "systemCpu":  0.029776283038522755
+    },
+    {
+        "timestamp":  "2026-08-13T02:56:29.5996038Z",
+        "jvmMemoryBytes":  269683336,
+        "liveThreads":  36,
+        "processCpu":  0.004549015899817696,
+        "systemCpu":  0.029348350029531622
+    },
+    {
+        "timestamp":  "2026-08-13T02:56:59.6644587Z",
+        "jvmMemoryBytes":  207961592,
+        "liveThreads":  37,
+        "processCpu":  0.0027935987065733,
+        "systemCpu":  0.018915963492709187
+    },
+    {
+        "timestamp":  "2026-08-13T02:57:29.7259912Z",
+        "jvmMemoryBytes":  256015912,
+        "liveThreads":  37,
+        "processCpu":  0.001721671185618065,
+        "systemCpu":  0.028897057286268568
+    },
+    {
+        "timestamp":  "2026-08-13T02:57:59.7852738Z",
+        "jvmMemoryBytes":  248100032,
+        "liveThreads":  36,
+        "processCpu":  0.0013970024132217347,
+        "systemCpu":  0.02276466632543217
+    },
+    {
+        "timestamp":  "2026-08-13T02:58:29.8546314Z",
+        "jvmMemoryBytes":  244581128,
+        "liveThreads":  36,
+        "processCpu":  0.0014614554240575395,
+        "systemCpu":  0.025382958947971934
+    },
+    {
+        "timestamp":  "2026-08-13T02:58:59.9220081Z",
+        "jvmMemoryBytes":  283689768,
+        "liveThreads":  36,
+        "processCpu":  0.0014615340671307406,
+        "systemCpu":  0.023332234448640632
+    },
+    {
+        "timestamp":  "2026-08-13T02:59:30.0183024Z",
+        "jvmMemoryBytes":  292161288,
+        "liveThreads":  36,
+        "processCpu":  0.0020119975408166646,
+        "systemCpu":  0.047749947568137434
+    },
+    {
+        "timestamp":  "2026-08-13T03:00:00.0985113Z",
+        "jvmMemoryBytes":  276695384,
+        "liveThreads":  36,
+        "processCpu":  0.0042852113973463985,
+        "systemCpu":  0.06639834590852867
+    },
+    {
+        "timestamp":  "2026-08-13T03:00:30.1684777Z",
+        "jvmMemoryBytes":  219399592,
+        "liveThreads":  36,
+        "processCpu":  0.0014940288202626446,
+        "systemCpu":  0.056512615589738635
+    },
+    {
+        "timestamp":  "2026-08-13T03:01:00.2356364Z",
+        "jvmMemoryBytes":  252263392,
+        "liveThreads":  36,
+        "processCpu":  0.0013639691193849729,
+        "systemCpu":  0.041531780580151716
+    },
+    {
+        "timestamp":  "2026-08-13T03:01:30.2989621Z",
+        "jvmMemoryBytes":  203818112,
+        "liveThreads":  36,
+        "processCpu":  0.0011369242792991724,
+        "systemCpu":  0.0337643410164441
+    },
+    {
+        "timestamp":  "2026-08-13T03:02:00.3598062Z",
+        "jvmMemoryBytes":  258262552,
+        "liveThreads":  36,
+        "processCpu":  0.0011370168078069047,
+        "systemCpu":  0.02811054516158329
+    },
+    {
+        "timestamp":  "2026-08-13T03:02:30.4235821Z",
+        "jvmMemoryBytes":  250185064,
+        "liveThreads":  36,
+        "processCpu":  0.00087707815599945033,
+        "systemCpu":  0.017501236185231916
+    },
+    {
+        "timestamp":  "2026-08-13T03:03:00.4798769Z",
+        "jvmMemoryBytes":  254064776,
+        "liveThreads":  36,
+        "processCpu":  0.0010396346937268795,
+        "systemCpu":  0.021238553689151396
+    }
+]

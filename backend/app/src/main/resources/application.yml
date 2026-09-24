@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: sentinelpay
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+  ai:
+    model:
+      chat: none
+      embedding: none
+      audio:
+        speech: none
+        transcription: none
+      image: none
+      moderation: none
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  shutdown: graceful
+
+management:
+  opentelemetry:
+    resource-attributes:
+      service.name: ${OTEL_SERVICE_NAME:sentinelpay}
+      deployment.environment: ${SENTINELPAY_ENVIRONMENT:local}
+  otlp:
+    tracing:
+      endpoint: ${SENTINELPAY_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      connect-timeout: 5s
+      timeout: 10s
+  endpoint:
+    env:
+      access: none
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  tracing:
+    enabled: ${SENTINELPAY_TRACING_ENABLED:true}
+    sampling:
+      probability: 1.0
+
+logging:
+  pattern:
+    level: "%5p [traceId:%X{traceId:-none}]"
+
+sentinelpay:
+  approvals:
+    ttl: ${SENTINELPAY_APPROVAL_TTL:15m}
+    expiry-batch-size: ${SENTINELPAY_APPROVAL_EXPIRY_BATCH_SIZE:100}
+    expiry-scan-delay-ms: ${SENTINELPAY_APPROVAL_EXPIRY_SCAN_DELAY_MS:60000}
+    expiry-scan-initial-delay-ms: ${SENTINELPAY_APPROVAL_EXPIRY_SCAN_INITIAL_DELAY_MS:60000}
+  mcp:
+    enabled: false
+  agent:
+    provider:
+      name: offline
+      model: mock-copilot-v1
+      timeout: 20s
+  safe-action:
+    enabled: ${SENTINELPAY_SAFE_ACTION_ENABLED:false}
+    kill-switch: ${SENTINELPAY_SAFE_ACTION_KILL_SWITCH:false}
+    policy-version: ${SENTINELPAY_SAFE_ACTION_POLICY_VERSION:safe-erc20-v1}
+  messaging:
+    enabled: ${SENTINELPAY_MESSAGING_ENABLED:false}
+    bootstrap-servers: ${SENTINELPAY_KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    consumer-group: ${SENTINELPAY_KAFKA_CONSUMER_GROUP:sentinelpay-domain-events}
+    batch-size: ${SENTINELPAY_OUTBOX_BATCH_SIZE:100}
+    publish-delay-ms: ${SENTINELPAY_OUTBOX_PUBLISH_DELAY_MS:1000}
+    consume-delay-ms: ${SENTINELPAY_EVENT_CONSUME_DELAY_MS:1000}
+  indexer:
+    enabled: ${SENTINELPAY_INDEXER_ENABLED:false}
+    confirmation-buffer: ${SENTINELPAY_INDEXER_CONFIRMATION_BUFFER:2}
+    maximum-batch-size: ${SENTINELPAY_INDEXER_MAXIMUM_BATCH_SIZE:100}
+    poll-delay-ms: ${SENTINELPAY_INDEXER_POLL_DELAY_MS:1000}

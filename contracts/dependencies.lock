@@ -1,0 +1,5 @@
+# Foundry library pins used by SentinelPay contracts.
+# Update intentionally, review the upstream changelog, then run `forge test`.
+forge-std=foundry-rs/forge-std@v1.16.1
+openzeppelin-contracts=OpenZeppelin/openzeppelin-contracts@v5.6.1
+solc=0.8.28

@@ -1,0 +1,1711 @@
+openapi: 3.1.0
+info:
+  title: SentinelPay API
+  version: 0.1.0
+  license:
+    name: Apache License 2.0
+    identifier: Apache-2.0
+  description: >-
+    Local and public-testnet operations API. All business resources are merchant scoped and all
+    asset movement is either operator-controlled or uses the one approval-gated safe ERC20 workflow.
+servers:
+  - url: "{scheme}://{host}:{port}"
+    description: Local development server
+    variables:
+      scheme:
+        default: http
+        enum: [http]
+      host:
+        default: localhost
+      port:
+        default: "8080"
+security:
+  - bearerAuth: []
+tags:
+  - name: Payments
+    description: Idempotent intent creation, controlled submission, and lifecycle evidence.
+  - name: Transactions
+    description: Merchant-scoped EVM transaction evidence.
+  - name: Funds
+    description: Allow-listed ERC20 deposits and append-only ledger evidence.
+  - name: Withdrawals
+    description: Local/testnet ERC20 freeze, controlled submission, settlement, and evidence.
+  - name: Reconciliation
+    description: Deterministic cases and audited human investigation actions.
+  - name: Copilot
+    description: Evidence-only, read-only operational questions.
+  - name: Approvals
+    description: Human decisions that never execute asset movement.
+  - name: Safe Actions
+    description: Default-off, exact-approval local/testnet ERC20 execution workflow.
+paths:
+  /api/v1/payments:
+    get:
+      operationId: listPayments
+      tags: [Payments]
+      summary: List merchant-scoped payments, newest first
+      responses:
+        "200":
+          description: Payment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: createPayment
+      tags: [Payments]
+      summary: Create or replay an idempotent payment intent
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "201":
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "200":
+          description: Identical idempotent request replayed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "409":
+          description: Idempotency key reused with another canonical request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/payments/{paymentId}:
+    parameters:
+      - $ref: "#/components/parameters/PaymentId"
+    get:
+      operationId: getPayment
+      tags: [Payments]
+      summary: Read a merchant-scoped payment
+      responses:
+        "200":
+          description: Payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/payments/{paymentId}/timeline:
+    parameters:
+      - $ref: "#/components/parameters/PaymentId"
+    get:
+      operationId: getPaymentTimeline
+      tags: [Payments]
+      summary: Read the append-only payment timeline
+      responses:
+        "200":
+          description: Timeline entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimelineEvent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/payments/{paymentId}/submit:
+    parameters:
+      - $ref: "#/components/parameters/PaymentId"
+    post:
+      operationId: submitPayment
+      tags: [Payments]
+      summary: Request controlled local or testnet submission
+      description: >-
+        Builds only from the persisted payment. It accepts no private key, transaction hash, amount,
+        recipient, signer, or retry override.
+      responses:
+        "200":
+          description: Updated payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          description: Chain submission is disabled or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/payments/{paymentId}/reconcile:
+    parameters:
+      - $ref: "#/components/parameters/PaymentId"
+    post:
+      operationId: openPaymentReconciliation
+      tags: [Reconciliation]
+      summary: Open the single reconciliation case for a payment
+      description: This operation never retries or moves an asset.
+      responses:
+        "201":
+          description: Reconciliation case opened or returned idempotently
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationCase"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/payments/{paymentId}/reconciliation-case:
+    parameters:
+      - $ref: "#/components/parameters/PaymentId"
+    get:
+      operationId: getPaymentReconciliationCase
+      tags: [Reconciliation]
+      summary: Get the open reconciliation case for a payment
+      responses:
+        "200":
+          description: Open case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationCase"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/transactions:
+    get:
+      operationId: listTransactions
+      tags: [Transactions]
+      summary: List merchant-scoped transaction evidence
+      responses:
+        "200":
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/transactions/operations:
+    get:
+      operationId: listTransactionOperations
+      tags: [Transactions]
+      summary: List durable operation and attempt evidence for one payment
+      parameters:
+        - name: paymentId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Merchant-scoped operation list; raw signed bytes are never returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransactionOperation"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/deposits:
+    get:
+      operationId: listDeposits
+      tags: [Funds]
+      summary: List merchant-scoped ERC20 deposits
+      responses:
+        "200":
+          description: Deposit evidence, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deposit"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/deposits/{depositId}:
+    parameters:
+      - name: depositId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDeposit
+      tags: [Funds]
+      summary: Read one merchant-scoped ERC20 deposit
+      responses:
+        "200":
+          description: Deposit evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deposit"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/withdrawals:
+    get:
+      operationId: listWithdrawals
+      tags: [Withdrawals]
+      summary: List merchant-scoped ERC20 withdrawals
+      responses:
+        "200":
+          description: Withdrawal evidence, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Withdrawal"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: createWithdrawal
+      tags: [Withdrawals]
+      summary: Atomically create and freeze an idempotent local/testnet withdrawal
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWithdrawalRequest"
+      responses:
+        "201":
+          description: Withdrawal created and funds frozen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "200":
+          description: Identical idempotent withdrawal replayed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/withdrawals/{withdrawalId}:
+    parameters:
+      - $ref: "#/components/parameters/WithdrawalId"
+    get:
+      operationId: getWithdrawal
+      tags: [Withdrawals]
+      summary: Read one merchant-scoped withdrawal and its append-only timeline
+      responses:
+        "200":
+          description: Withdrawal evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/withdrawals/{withdrawalId}/submit:
+    parameters:
+      - $ref: "#/components/parameters/WithdrawalId"
+    post:
+      operationId: submitWithdrawal
+      tags: [Withdrawals]
+      summary: Submit a frozen withdrawal through the shared transaction runtime
+      description: >-
+        OPS_OPERATOR only. The request accepts no body or caller-controlled transaction override.
+      responses:
+        "200":
+          description: Updated withdrawal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          description: Chain submission is disabled or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/withdrawals/{withdrawalId}/replace:
+    parameters:
+      - $ref: "#/components/parameters/WithdrawalId"
+    post:
+      operationId: replaceWithdrawalAttempt
+      tags: [Withdrawals]
+      summary: Explicitly create a bounded replacement attempt
+      description: >-
+        OPS_OPERATOR only. Reuses the persisted operation, nonce, payload, and fee policy; it is
+        never invoked automatically.
+      responses:
+        "200":
+          description: Withdrawal linked to the new append-only attempt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          description: Chain submission is disabled or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/withdrawals/{withdrawalId}/operations:
+    parameters:
+      - $ref: "#/components/parameters/WithdrawalId"
+    get:
+      operationId: getWithdrawalOperations
+      tags: [Withdrawals, Transactions]
+      summary: Read the withdrawal operation and append-only attempts
+      responses:
+        "200":
+          description: Evidence without raw signed transaction bytes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WithdrawalOperation"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/withdrawals/{withdrawalId}/reconciliation-case:
+    parameters:
+      - $ref: "#/components/parameters/WithdrawalId"
+    get:
+      operationId: getWithdrawalReconciliationCase
+      tags: [Withdrawals, Reconciliation]
+      summary: Read the open case linked to a withdrawal
+      responses:
+        "200":
+          description: Open withdrawal reconciliation case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WithdrawalReconciliationCase"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/safe-actions/erc20-transfers:
+    post:
+      operationId: createSafeErc20Transfer
+      tags: [Safe Actions]
+      summary: Validate, freeze, prepare, and simulate one approval-gated ERC20 transfer
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSafeErc20TransferRequest"
+      responses:
+        "201":
+          description: Exact action is pending human approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeErc20Action"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          description: Simulation or configured chain gateway is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/safe-actions/erc20-transfers/{actionId}:
+    parameters:
+      - $ref: "#/components/parameters/SafeActionId"
+    get:
+      operationId: getSafeErc20Transfer
+      tags: [Safe Actions]
+      summary: Read bounded draft, simulation, approval, and execution evidence
+      responses:
+        "200":
+          description: Merchant-scoped safe-action evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeErc20Action"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/safe-actions/erc20-transfers/{actionId}/approval:
+    parameters:
+      - $ref: "#/components/parameters/SafeActionId"
+    post:
+      operationId: approveSafeErc20Transfer
+      tags: [Safe Actions]
+      summary: Bind an APPROVER decision to the returned exact payload digest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SafeActionApprovalRequest"
+      responses:
+        "200":
+          description: Action approved; no signing has occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeErc20Action"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/safe-actions/erc20-transfers/{actionId}/execution:
+    parameters:
+      - $ref: "#/components/parameters/SafeActionId"
+    post:
+      operationId: executeSafeErc20Transfer
+      tags: [Safe Actions]
+      summary: Consume the exact approval and enter the existing withdrawal transaction runtime
+      description: Accepts no request body or transaction override. Replays return stored evidence.
+      responses:
+        "200":
+          description: Execution outcome and transaction evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeErc20Action"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          description: Chain submission is unavailable or outcome is unknown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/balances:
+    get:
+      operationId: getAssetBalance
+      tags: [Funds]
+      summary: Read the available/frozen projection for one allow-listed asset
+      description: Balances are derived from immutable ledger entries and cannot be written directly.
+      parameters:
+        - name: chainId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: tokenAddress
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/EvmAddress"
+      responses:
+        "200":
+          description: Derived balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetBalance"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/ledger/journals:
+    get:
+      operationId: listLedgerJournals
+      tags: [Funds]
+      summary: List merchant-scoped append-only journals
+      responses:
+        "200":
+          description: Balanced journals, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LedgerJournal"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/ledger/journals/{journalId}/entries:
+    parameters:
+      - name: journalId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listLedgerEntries
+      tags: [Funds]
+      summary: Read immutable debit/credit lines for one journal
+      responses:
+        "200":
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LedgerEntry"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/reconciliation-cases:
+    get:
+      operationId: listReconciliationCases
+      tags: [Reconciliation]
+      summary: List merchant-scoped reconciliation cases
+      responses:
+        "200":
+          description: Case list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReconciliationCase"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/reconciliation-cases/{caseId}:
+    parameters:
+      - $ref: "#/components/parameters/CaseId"
+    get:
+      operationId: getReconciliationCase
+      tags: [Reconciliation]
+      summary: Get a reconciliation case and its audited actions
+      responses:
+        "200":
+          description: Reconciliation case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationCase"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/reconciliation-cases/{caseId}/actions:
+    parameters:
+      - $ref: "#/components/parameters/CaseId"
+    post:
+      operationId: recordReconciliationAction
+      tags: [Reconciliation]
+      summary: Record an audited human case transition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReconciliationActionRequest"
+      responses:
+        "200":
+          description: Updated case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationCase"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/operations/copilot/query:
+    post:
+      operationId: queryCopilot
+      tags: [Copilot]
+      summary: Ask an evidence-only operations question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotQueryRequest"
+      responses:
+        "200":
+          description: Structured answer with evidence citations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CopilotQueryResponse"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/approval-requests:
+    get:
+      operationId: listApprovalRequests
+      tags: [Approvals]
+      summary: List merchant-scoped approval records
+      responses:
+        "200":
+          description: Approval list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApprovalRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/approval-requests/{approvalId}:
+    parameters:
+      - $ref: "#/components/parameters/ApprovalId"
+    get:
+      operationId: getApprovalRequest
+      tags: [Approvals]
+      summary: Get an approval record
+      responses:
+        "200":
+          description: Approval record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/approval-requests/{approvalId}/approve:
+    parameters:
+      - $ref: "#/components/parameters/ApprovalId"
+    post:
+      operationId: approveRequest
+      tags: [Approvals]
+      summary: Record human approval without executing an action
+      requestBody:
+        $ref: "#/components/requestBodies/Decision"
+      responses:
+        "200":
+          description: Decided approval record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/approval-requests/{approvalId}/reject:
+    parameters:
+      - $ref: "#/components/parameters/ApprovalId"
+    post:
+      operationId: rejectRequest
+      tags: [Approvals]
+      summary: Record human rejection without executing an action
+      requestBody:
+        $ref: "#/components/requestBodies/Decision"
+      responses:
+        "200":
+          description: Decided approval record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Fixed credentials exist only in local; oauth2-jwt accepts issuer/audience-validated JWTs.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    WithdrawalId:
+      name: withdrawalId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SafeActionId:
+      name: actionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ApprovalId:
+      name: approvalId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBodies:
+    Decision:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              note:
+                type: [string, "null"]
+  responses:
+    InvalidRequest:
+      description: Invalid path, header, or JSON request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    Unauthenticated:
+      description: Missing or invalid credential
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: Resource absent or outside the caller's merchant scope
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    Conflict:
+      description: Illegal idempotency or lifecycle transition
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+  schemas:
+    CreatePaymentRequest:
+      type: object
+      additionalProperties: false
+      required: [chainId, tokenAddress, tokenDecimals, amountAtomic, recipient]
+      properties:
+        chainId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 31337
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenDecimals:
+          type: integer
+          minimum: 0
+          maximum: 255
+          example: 6
+        amountAtomic:
+          type: string
+          pattern: "^[0-9]+$"
+          example: "12500000"
+        recipient:
+          $ref: "#/components/schemas/EvmAddress"
+    Payment:
+      type: object
+      required:
+        - id
+        - merchantId
+        - status
+        - chainId
+        - tokenAddress
+        - tokenDecimals
+        - amountAtomic
+        - recipient
+        - paymentReference
+        - createdAt
+        - updatedAt
+        - timeline
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchantId:
+          type: string
+        status:
+          type: string
+          enum:
+            - CREATED
+            - SUBMISSION_REQUESTED
+            - BROADCAST_UNKNOWN
+            - SUBMITTED
+            - SUBMISSION_FAILED
+            - CONFIRMED
+            - FINALIZED
+            - EXPIRED
+            - REORGED
+            - RECONCILIATION_REQUIRED
+            - MANUALLY_RESOLVED
+        chainId:
+          type: integer
+          format: int64
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenDecimals:
+          type: integer
+        amountAtomic:
+          type: string
+        recipient:
+          $ref: "#/components/schemas/EvmAddress"
+        paymentReference:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineEvent"
+    TimelineEvent:
+      type: object
+      required: [id, type, status, occurredAt, actorType, evidenceReference]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        status:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        actorType:
+          type: string
+        evidenceReference:
+          type: string
+    Transaction:
+      type: object
+      required: [paymentId, chainId, transactionHash, signerAddress, nonce, status, submittedAt]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        chainId:
+          type: integer
+          format: int64
+        transactionHash:
+          type: string
+        signerAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        nonce:
+          type: integer
+        status:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        blockNumber:
+          type: [integer, "null"]
+        blockHash:
+          type: [string, "null"]
+        failureCode:
+          type: [string, "null"]
+    TransactionOperation:
+      type: object
+      required:
+        - operationId
+        - paymentId
+        - operationType
+        - chainId
+        - signerAddress
+        - targetAddress
+        - intentHash
+        - status
+        - createdAt
+        - attempts
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        operationType:
+          type: string
+          enum: [ERC20_APPROVAL, PAYMENT_ROUTER_CALL, ERC20_TRANSFER]
+        chainId:
+          type: integer
+          format: int64
+        signerAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        targetAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        intentHash:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionAttempt"
+    TransactionAttempt:
+      type: object
+      required:
+        - attemptId
+        - sequence
+        - nonce
+        - status
+        - unsignedPayloadHash
+        - gasLimit
+        - maxPriorityFeePerGas
+        - maxFeePerGas
+        - createdAt
+        - updatedAt
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+        nonce:
+          type: integer
+        status:
+          type: string
+          enum:
+            - PREPARED
+            - SIGNED
+            - BROADCAST_ACCEPTED
+            - BROADCAST_UNKNOWN
+            - CONFIRMED
+            - FINALIZED
+            - REJECTED
+            - DROPPED
+            - REORGED
+        unsignedPayloadHash:
+          type: string
+        signedPayloadHash:
+          type: [string, "null"]
+        transactionHash:
+          type: [string, "null"]
+        gasLimit:
+          type: integer
+        maxPriorityFeePerGas:
+          type: integer
+        maxFeePerGas:
+          type: integer
+        replacesAttemptId:
+          type: [string, "null"]
+          format: uuid
+        provider:
+          type: [string, "null"]
+        failureCode:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CreateWithdrawalRequest:
+      type: object
+      additionalProperties: false
+      required: [chainId, tokenAddress, destination, amountAtomic]
+      properties:
+        chainId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 31337
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        destination:
+          $ref: "#/components/schemas/EvmAddress"
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+          example: "2500000"
+    CreateSafeErc20TransferRequest:
+      type: object
+      additionalProperties: false
+      required: [chainId, signerAddress, tokenAddress, recipient, amountAtomic]
+      properties:
+        chainId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 31337
+        signerAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        recipient:
+          $ref: "#/components/schemas/EvmAddress"
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+    SafeActionApprovalRequest:
+      type: object
+      additionalProperties: false
+      required: [approvalPayloadHash]
+      properties:
+        approvalPayloadHash:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+    SafeErc20Action:
+      type: object
+      required:
+        - actionId
+        - actionType
+        - status
+        - policyVersion
+        - chainId
+        - signerAddress
+        - tokenAddress
+        - recipient
+        - amountAtomic
+        - createdAt
+        - updatedAt
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        actionType:
+          type: string
+          const: ERC20_TRANSFER
+        status:
+          type: string
+          enum: [BUILDING, PENDING_APPROVAL, APPROVED, EXECUTING, EXECUTED, REJECTED, EXPIRED, FAILED]
+        policyVersion:
+          type: string
+        chainId:
+          type: integer
+          format: int64
+        signerAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        recipient:
+          $ref: "#/components/schemas/EvmAddress"
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        withdrawalId:
+          type: [string, "null"]
+          format: uuid
+        operationId:
+          type: [string, "null"]
+          format: uuid
+        calldata:
+          type: [string, "null"]
+          pattern: "^0x[a-f0-9]*$"
+        nonce:
+          type: [integer, "null"]
+          minimum: 0
+        gasLimit:
+          type: [integer, "null"]
+          minimum: 1
+        maxPriorityFeePerGas:
+          type: [integer, "null"]
+          minimum: 0
+        maxFeePerGas:
+          type: [integer, "null"]
+          minimum: 1
+        unsignedPayloadHash:
+          type: [string, "null"]
+          pattern: "^0x[a-f0-9]{64}$"
+        simulationBlockNumber:
+          type: [integer, "null"]
+          minimum: 0
+        simulationReturnData:
+          type: [string, "null"]
+        simulatedAt:
+          type: [string, "null"]
+          format: date-time
+        approvalPayloadHash:
+          type: [string, "null"]
+          pattern: "^[a-f0-9]{64}$"
+        expiresAt:
+          type: [string, "null"]
+          format: date-time
+        approvedBy:
+          type: [string, "null"]
+        approvedAt:
+          type: [string, "null"]
+          format: date-time
+        executedBy:
+          type: [string, "null"]
+        executionOutcome:
+          type: [string, "null"]
+        transactionHash:
+          type: [string, "null"]
+          pattern: "^0x[a-f0-9]{64}$"
+        failureCode:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Withdrawal:
+      type: object
+      required:
+        - withdrawalId
+        - chainId
+        - tokenAddress
+        - tokenDecimals
+        - tokenSymbol
+        - destination
+        - amountAtomic
+        - status
+        - freezeJournalId
+        - createdAt
+        - updatedAt
+        - timeline
+      properties:
+        withdrawalId:
+          type: string
+          format: uuid
+        chainId:
+          type: integer
+          format: int64
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenDecimals:
+          type: integer
+          minimum: 0
+          maximum: 255
+        tokenSymbol:
+          type: string
+        destination:
+          $ref: "#/components/schemas/EvmAddress"
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        status:
+          type: string
+          enum:
+            - REQUESTED
+            - FUNDS_FROZEN
+            - SUBMISSION_PENDING
+            - BROADCAST_UNKNOWN
+            - CONFIRMING
+            - SETTLED
+            - FAILED_RELEASED
+            - RECONCILIATION_REQUIRED
+        freezeJournalId:
+          type: string
+          format: uuid
+        releaseJournalId:
+          type: [string, "null"]
+          format: uuid
+        settlementJournalId:
+          type: [string, "null"]
+          format: uuid
+        reorgJournalId:
+          type: [string, "null"]
+          format: uuid
+        operationId:
+          type: [string, "null"]
+          format: uuid
+        transactionHash:
+          type: [string, "null"]
+          pattern: "^0x[a-f0-9]{64}$"
+        receiptBlockNumber:
+          type: [integer, "null"]
+          minimum: 0
+        receiptBlockHash:
+          type: [string, "null"]
+          pattern: "^0x[a-f0-9]{64}$"
+        reconciliationCaseId:
+          type: [string, "null"]
+          format: uuid
+        failureCode:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/WithdrawalTimelineEvent"
+    WithdrawalTimelineEvent:
+      type: object
+      required: [eventId, status, occurredAt, evidence]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        evidence:
+          type: string
+    WithdrawalOperation:
+      type: object
+      required: [operationId, operationType, intentHash, status, attempts]
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        operationType:
+          type: string
+          enum: [ERC20_TRANSFER, SAFE_ERC20_TRANSFER]
+        intentHash:
+          type: string
+        status:
+          type: string
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/WithdrawalAttempt"
+    WithdrawalAttempt:
+      type: object
+      required:
+        - attemptId
+        - sequence
+        - nonce
+        - status
+        - gasLimit
+        - maxPriorityFeePerGas
+        - maxFeePerGas
+        - createdAt
+        - updatedAt
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+        nonce:
+          type: integer
+        status:
+          type: string
+          enum:
+            - PREPARED
+            - SIGNED
+            - BROADCAST_ACCEPTED
+            - BROADCAST_UNKNOWN
+            - CONFIRMED
+            - FINALIZED
+            - REJECTED
+            - DROPPED
+            - REORGED
+        transactionHash:
+          type: [string, "null"]
+        gasLimit:
+          type: integer
+        maxPriorityFeePerGas:
+          type: integer
+        maxFeePerGas:
+          type: integer
+        replacesAttemptId:
+          type: [string, "null"]
+          format: uuid
+        provider:
+          type: [string, "null"]
+        failureCode:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    WithdrawalReconciliationCase:
+      type: object
+      required: [caseId, withdrawalId, reason, status, evidence, openedAt, updatedAt]
+      properties:
+        caseId:
+          type: string
+          format: uuid
+        withdrawalId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, ACKNOWLEDGED, INVESTIGATING, RESOLVED, ESCALATED]
+        evidence:
+          type: string
+        openedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Deposit:
+      type: object
+      required:
+        - depositId
+        - walletReference
+        - chainId
+        - tokenAddress
+        - tokenDecimals
+        - tokenSymbol
+        - transactionHash
+        - logIndex
+        - sender
+        - recipient
+        - amountAtomic
+        - blockNumber
+        - blockHash
+        - status
+        - detectedAt
+        - updatedAt
+      properties:
+        depositId:
+          type: string
+          format: uuid
+        walletReference:
+          type: string
+        chainId:
+          type: integer
+          format: int64
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        tokenDecimals:
+          type: integer
+          minimum: 0
+          maximum: 255
+        tokenSymbol:
+          type: string
+        transactionHash:
+          type: string
+          pattern: "^0x[a-f0-9]{64}$"
+        logIndex:
+          type: integer
+          minimum: 0
+        sender:
+          $ref: "#/components/schemas/EvmAddress"
+        recipient:
+          $ref: "#/components/schemas/EvmAddress"
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        blockNumber:
+          type: integer
+          minimum: 0
+        blockHash:
+          type: string
+          pattern: "^0x[a-f0-9]{64}$"
+        status:
+          type: string
+          enum: [DETECTED, CONFIRMING, CREDITED, REVERSED, RECONCILIATION_REQUIRED]
+        creditJournalId:
+          type: [string, "null"]
+          format: uuid
+        reversalJournalId:
+          type: [string, "null"]
+          format: uuid
+        detectedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AssetBalance:
+      type: object
+      required:
+        - chainId
+        - tokenAddress
+        - decimals
+        - symbol
+        - availableAtomic
+        - frozenAtomic
+      properties:
+        chainId:
+          type: integer
+          format: int64
+        tokenAddress:
+          $ref: "#/components/schemas/EvmAddress"
+        decimals:
+          type: integer
+          minimum: 0
+          maximum: 255
+        symbol:
+          type: string
+        availableAtomic:
+          type: string
+          pattern: "^(0|[1-9][0-9]*)$"
+        frozenAtomic:
+          type: string
+          pattern: "^(0|[1-9][0-9]*)$"
+    LedgerJournal:
+      type: object
+      required:
+        - journalId
+        - assetId
+        - journalType
+        - businessKey
+        - debitTotalAtomic
+        - creditTotalAtomic
+        - createdAt
+      properties:
+        journalId:
+          type: string
+          format: uuid
+        assetId:
+          type: string
+          format: uuid
+        journalType:
+          type: string
+          enum:
+            - DEPOSIT_CREDIT
+            - DEPOSIT_REVERSAL
+            - WITHDRAWAL_FREEZE
+            - WITHDRAWAL_RELEASE
+            - WITHDRAWAL_SETTLEMENT
+            - WITHDRAWAL_REORG_RESTORE
+        businessKey:
+          type: string
+        originalJournalId:
+          type: [string, "null"]
+          format: uuid
+        debitTotalAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        creditTotalAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        createdAt:
+          type: string
+          format: date-time
+    LedgerEntry:
+      type: object
+      required: [entryId, accountType, direction, amountAtomic, createdAt]
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        accountType:
+          type: string
+          enum: [ASSET_CLEARING, MERCHANT_AVAILABLE, MERCHANT_FROZEN]
+        direction:
+          type: string
+          enum: [DEBIT, CREDIT]
+        amountAtomic:
+          type: string
+          pattern: "^[1-9][0-9]*$"
+        createdAt:
+          type: string
+          format: date-time
+    ReconciliationCase:
+      type: object
+      required:
+        - id
+        - merchantId
+        - reason
+        - status
+        - evidence
+        - openedBy
+        - openedAt
+        - updatedAt
+        - actions
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: [string, "null"]
+          format: uuid
+        withdrawalId:
+          type: [string, "null"]
+          format: uuid
+        merchantId:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, ACKNOWLEDGED, INVESTIGATING, RESOLVED, ESCALATED]
+        evidence:
+          type: string
+        openedBy:
+          type: string
+        openedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReconciliationAction"
+    ReconciliationAction:
+      type: object
+      required: [id, action, operatorId, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        operatorId:
+          type: string
+        note:
+          type: [string, "null"]
+        occurredAt:
+          type: string
+          format: date-time
+    ReconciliationActionRequest:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [ACKNOWLEDGED, INVESTIGATING, RESOLVED, ESCALATED]
+        note:
+          type: [string, "null"]
+    CopilotQueryRequest:
+      type: object
+      additionalProperties: false
+      required: [conversationId, question]
+      properties:
+        conversationId:
+          type: string
+        question:
+          type: string
+    CopilotQueryResponse:
+      type: object
+      required:
+        - conversationId
+        - traceId
+        - summary
+        - facts
+        - inference
+        - recommendedAction
+        - citations
+        - requiresHumanApproval
+      properties:
+        conversationId:
+          type: string
+        traceId:
+          type: string
+        summary:
+          type: string
+        facts:
+          type: array
+          items:
+            type: string
+        inference:
+          type: array
+          items:
+            type: string
+        recommendedAction:
+          type: string
+        citations:
+          type: array
+          items:
+            type: object
+            required: [type, id]
+            properties:
+              type:
+                type: string
+              id:
+                type: string
+        requiresHumanApproval:
+          type: boolean
+    ApprovalRequest:
+      type: object
+      required:
+        - id
+        - merchantId
+        - targetType
+        - targetId
+        - actionType
+        - reason
+        - requestedBy
+        - status
+        - requestedAt
+        - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        merchantId:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+          format: uuid
+        actionType:
+          type: string
+        reason:
+          type: string
+        requestedBy:
+          type: string
+        status:
+          type: string
+          enum: [PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, CANCELLED]
+        requestedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: [string, "null"]
+          format: date-time
+        decidedBy:
+          type: [string, "null"]
+        decisionNote:
+          type: [string, "null"]
+    ApiError:
+      type: object
+      required: [code, message, traceId, timestamp]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    EvmAddress:
+      type: string
+      pattern: "^0x[a-fA-F0-9]{40}$"

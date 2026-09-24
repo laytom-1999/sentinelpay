@@ -1,0 +1,25 @@
+{
+  "name": "sentinelpay-demo-video",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --no-open --port=3002",
+    "compositions": "remotion compositions src/index.ts",
+    "still": "remotion still src/index.ts SentinelPayCapstone out/preview.png --frame=2850 --scale=1.5",
+    "render": "remotion render src/index.ts SentinelPayCapstone out/sentinelpay-capstone.mp4 --codec=h264 --crf=24 --pixel-format=yuv420p --concurrency=4 --scale=1.5"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.507",
+    "@remotion/captions": "4.0.507",
+    "@remotion/transitions": "4.0.507",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "remotion": "4.0.507"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "typescript": "5.9.3"
+  }
+}

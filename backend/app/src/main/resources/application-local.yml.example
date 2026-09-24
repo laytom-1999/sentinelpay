@@ -1,0 +1,69 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    io.sentinelpay: DEBUG
+
+# Copy to the ignored application-local.yml only for local development. Contract addresses must be
+# read from contracts/deployments/local.json after deployment; this example intentionally does not
+# contain valid deployed-address values. The signer private key is environment-only.
+sentinel:
+  chain:
+    rpc-url: http://127.0.0.1:8545
+    secondary-rpc-url: ${SENTINEL_CHAIN_SECONDARY_RPC_URL:}
+    chain-id: 31337
+    finality-confirmations: 1
+    payment-router-address: replace-from-contracts-deployments-local-json
+    mock-usdc-address: replace-from-contracts-deployments-local-json
+    outgoing-transactions-enabled: false
+
+sentinelpay:
+  mcp:
+    enabled: true
+  funds:
+    assets:
+      - chain-id: 31337
+        token-address: replace-from-contracts-deployments-local-json
+        decimals: 6
+        symbol: mUSDC
+      - chain-id: 31337
+        token-address: replace-mock-dai-from-contracts-deployments-local-json
+        decimals: 18
+        symbol: mDAI
+    deposit-addresses:
+      - merchant-id: demo-merchant
+        wallet-reference: demo-wallet
+        chain-id: 31337
+        address: replace-with-a-preconfigured-anvil-address
+  receipt-tracking:
+    enabled: true
+    poll-delay-ms: 500
+    timeout: 30s
+  withdrawals:
+    tracking-enabled: true
+    poll-delay-ms: 500
+    receipt-timeout: 30s
+    maximum-amount-atomic: 1000000000000000000000000
+  # Separate opt-in gate. Keep disabled until every address and cap below is reviewed.
+  safe-action:
+    enabled: false
+    kill-switch: false
+    policy-version: local-safe-erc20-v1
+    allowed-chain-ids: [31337]
+    allowed-signer-addresses: [replace-with-the-configured-anvil-signer-address]
+    allowed-token-addresses: [replace-from-contracts-deployments-local-json]
+    allowed-recipient-addresses: [replace-with-one-demo-recipient-address]
+    maximum-single-amount-atomic: 1000000
+    maximum-cumulative-amount-atomic: 5000000
+    maximum-gas-limit: 200000
+    maximum-priority-fee-per-gas: 5000000000
+    maximum-fee-per-gas: 200000000000
+    approval-ttl: 5m
+    execution-lease: 30s
