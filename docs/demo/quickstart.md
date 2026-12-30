@@ -26,7 +26,7 @@ powershell scripts/run-app.ps1
 # 若 8080 已占用：powershell scripts/run-app.ps1 -Port 8081
 
 # 4.（可选）启动运营控制台
-cd frontend; npm ci; npm run dev -- -p 3001
+cd frontend; npm ci; npm run dev
 ```
 
 ## 环境变量与配置

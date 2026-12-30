@@ -198,12 +198,13 @@ Start the backend in a second terminal:
 powershell -File scripts/run-app.ps1
 ```
 
-Start the optional console in a third terminal. Port `3001` avoids the Grafana port at `3000`:
+Start the optional console in a third terminal. The dev server uses `http://localhost:3001`
+to match the API's allowed origin and leave port `3000` for Grafana:
 
 ```powershell
 cd frontend
 npm ci
-npm run dev -- -p 3001
+npm run dev
 ```
 
 | Service | URL |
