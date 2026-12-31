@@ -154,7 +154,7 @@ Versions below are taken from the committed build and infrastructure configurati
 | AI | Spring AI 1.1.8, pgvector RAG, deterministic offline evaluation |
 | MCP | MCP Java SDK 2.0.0, local Streamable HTTP transport |
 | Observability | OpenTelemetry, Prometheus 3.3.0, Tempo 2.10.7, Grafana 11.6.0 |
-| Frontend | Next.js 16.3.0, React 19.2.8, TypeScript 5 |
+| [Frontend](frontend/package-lock.json) | Next.js 16.5.3, React 19.2.8, TypeScript 5 |
 | Infrastructure | Docker Compose, Testcontainers, k6 |
 | Demo tooling | Remotion 4.0.507 |
 
@@ -221,7 +221,8 @@ in the [local development guide](docs/guides/local-development.md).
 
 ## Testing
 
-Run the main repository gates from the repository root:
+Run these checks from the repository root. The [CI workflow](.github/workflows/ci.yml) also
+runs a separate offline Agent evaluation and inspects the k6 script.
 
 ```powershell
 cd contracts
@@ -233,6 +234,7 @@ powershell -File scripts/verify.ps1
 cd frontend
 npm ci
 npm run lint
+npm audit --audit-level=high
 npm run build
 ```
 
@@ -282,11 +284,20 @@ fault-injection scripts exercise RPC, finality, event-delivery, and reconciliati
 | Engineering evidence | [Capstone map](docs/capstone-evidence.md) and [clean-room report](docs/clean-room-report.md) |
 | Performance | [Measured local baseline](docs/performance-report.md) |
 
-The captioned Capstone render is distributed separately as a release asset. Its reproducible
-[Remotion source](demo-video/README.md) and [scene guide](docs/portfolio/demo-video-script.md) remain
-in the repository.
+Use the [Remotion instructions](demo-video/README.md) to render the captioned Capstone locally.
+The [scene guide](docs/portfolio/demo-video-script.md) describes the walkthrough. The checkout
+contains no MP4, and [GitHub Releases](https://github.com/laytom-1999/sentinelpay/releases)
+currently has no video download.
 
 ## Project Status
+
+Since [v1.0.0](https://github.com/laytom-1999/sentinelpay/tree/v1.0.0), maintenance has covered
+[frontend dependencies](https://github.com/laytom-1999/sentinelpay/pull/1),
+[the console port](https://github.com/laytom-1999/sentinelpay/pull/2),
+[CI runtimes](https://github.com/laytom-1999/sentinelpay/pull/3), and
+[RPC test timeouts](https://github.com/laytom-1999/sentinelpay/pull/4).
+All five [CI jobs](https://github.com/laytom-1999/sentinelpay/actions/runs/52918542765) passed
+on [`d11f7c6`](https://github.com/laytom-1999/sentinelpay/commit/d11f7c6ca60d2d4609d0ae0c0d58392712ea68b1).
 
 SentinelPay V1 focuses on Web3 payments, transaction reliability, chain recovery, financial
 accounting, reconciliation, operational evidence, and constrained AI-assisted asset execution.

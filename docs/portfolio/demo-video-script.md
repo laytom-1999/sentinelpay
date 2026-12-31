@@ -1,9 +1,9 @@
 # SentinelPay 6:21 capstone video
 
-**Final media:** rendered from the [`demo-video`](../../demo-video/README.md) project and distributed
-as a GitHub Release asset rather than tracked in the repository.
+Follow the [local render instructions](../../demo-video/README.md) to create the MP4.
+The repository contains the source and captions. No video is currently attached to a GitHub Release.
 
-**Format:** 1920×1080, H.264, 15 fps, 6:21
+The target is a 6:21 H.264 video at 1920×1080 and 15 fps.
 
 **Audio:** silent cut with 33 timed Chinese caption cues; 真人配音是可选后续增强，不是本版验收条件。
 
@@ -26,20 +26,19 @@ are explicitly evidence diagrams based on repository code and reports, not fabri
 | 5:17–5:47 | Operations | tracked Grafana screenshot, six drills, trace and business-state boundary |
 | 5:46–6:21 | Verification | Maven 314/312, Agent 65/65, MCP 8/8, Foundry 8/8 and local k6 limits |
 
-Post-recording evidence: on 2026-08-20 the two real-provider RAG/tool smoke tests passed against
-Alibaba Cloud Model Studio. The table remains unchanged because it describes the already-rendered
-video; see the current [verification report](../test-report.md) for the later 323/321 Docker gate.
+The table follows the original captions (314 Maven tests discovered, 312 executed).
+The [2026-08-20 verification report](../test-report.md) records a later Docker run
+(323 discovered, 321 executed) and a separate run of the two optional provider checks.
 
 ## Recording acceptance checklist
 
-- [x] Final media is between 5 and 8 minutes with readable 1080p text.
-- [x] Payment, deposit, withdrawal and transaction-finality evidence stay inside the local/testnet boundary.
-- [x] Unknown-result and reorg correction preserve the original nonce, signed bytes, local hash and journal evidence.
-- [x] Spring AI/pgvector is described as opt-in; no external-provider success is claimed without a real run.
-- [x] General Agent refusal, read-only MCP and the separate no-model-signer execution boundary are visible.
-- [x] No private key, seed phrase, API key, real email, real wallet or mainnet endpoint appears.
-- [x] Performance numbers say “local baseline, not production capacity.”
-- [x] Video source and supporting docs link back to the capstone, test, performance and clean-room reports.
+Check each item against the local render before sharing it.
 
-**Historical V1 recording:** 1920×1080, H.264, 6:24. It is retained in the V1 archive for the
-original payment/failure/UI walkthrough and is not part of the public release tree.
+- [ ] Final media is between 5 and 8 minutes with readable 1080p text.
+- [ ] Payment, deposit, withdrawal and transaction-finality evidence stay inside the local/testnet boundary.
+- [ ] Unknown-result and reorg correction preserve the original nonce, signed bytes, local hash and journal evidence.
+- [ ] The video describes Spring AI/pgvector as opt-in and cites a run for any provider success claim.
+- [ ] General Agent refusal, read-only MCP and the separate no-model-signer execution boundary are visible.
+- [ ] No private key, seed phrase, API key, real email, real wallet or mainnet endpoint appears.
+- [ ] Performance numbers say “local baseline, not production capacity.”
+- [ ] Video source and supporting docs link back to the capstone, test, performance and clean-room reports.
