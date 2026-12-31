@@ -94,8 +94,8 @@ or secret.
 ## Local flow
 
 1. Start only the local Anvil environment.
-2. Deploy the test contracts and read their addresses from
-   [local.json](../contracts/deployments/local.json).
+2. Follow the [local deployment instructions](../contracts/README.md#deploy-to-local-anvil).
+   Read the generated addresses from `contracts/deployments/local.json`. Git ignores this file.
 3. Export the non-secret chain settings. Keep outgoing transactions disabled for API-only work.
 4. If a later controlled submission flow is being tested, explicitly set the flag to `true` and
    provide an Anvil-only private key through the current process environment.
