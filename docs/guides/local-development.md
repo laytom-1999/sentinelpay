@@ -62,11 +62,13 @@ In another terminal:
 ```powershell
 cd frontend
 npm ci
-npm run dev -- -p 3001
+npm run dev
 ```
 
-Open `http://localhost:3001`. The console API base is controlled by `NEXT_PUBLIC_API_URL` and
-defaults to `http://localhost:8080`. Grafana remains at `http://localhost:3000`.
+Open `http://localhost:3001`. The API allows this exact browser origin. If the dev server reports
+`EADDRINUSE`, free port `3001` and retry. Grafana uses `http://localhost:3000`.
+
+The console API base is controlled by `NEXT_PUBLIC_API_URL` and defaults to `http://localhost:8080`.
 
 The local role picker uses fixed demo bearer credentials documented by the
 [demo quickstart](../demo/quickstart.md). It is not an identity provider and must not be copied into a
