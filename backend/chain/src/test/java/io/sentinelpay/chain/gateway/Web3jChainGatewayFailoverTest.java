@@ -38,13 +38,15 @@ class Web3jChainGatewayFailoverTest {
   private static final TransactionHash LOCAL_HASH =
       new TransactionHash("0x" + "ab".repeat(32));
   private static final String RAW_TRANSACTION = "0xdeadbeef";
-  private static final Duration RPC_TIMEOUT = Duration.ofMillis(50);
+  private static final Duration RPC_TIMEOUT = Duration.ofSeconds(2);
+  // Only the deliberately delayed stubs need a read timeout below their 250 ms delay.
+  private static final Duration SHORT_READ_TIMEOUT = Duration.ofMillis(50);
 
   @Test
   void readTransportFailureFallsBackToSecondary() throws Exception {
     try (RpcStub primary = RpcStub.timeout();
         RpcStub secondary = RpcStub.result("0x2a")) {
-      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri());
+      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri(), SHORT_READ_TIMEOUT);
 
       assertEquals(BigInteger.valueOf(42), gateway.latestBlockNumber(CHAIN_ID));
       assertEquals(1, primary.requests().size());
@@ -58,7 +60,7 @@ class Web3jChainGatewayFailoverTest {
   void writeTransportFailureSubmitsTheExactSameRawBytesToSecondary() throws Exception {
     try (RpcStub primary = RpcStub.timeout();
         RpcStub secondary = RpcStub.result(LOCAL_HASH.value())) {
-      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri());
+      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri(), SHORT_READ_TIMEOUT);
 
       BroadcastResult result = gateway.broadcast(signedTransaction());
 
@@ -87,7 +89,7 @@ class Web3jChainGatewayFailoverTest {
   void twoTransportFailuresRemainUnknownAndPreserveTheLocalHash() throws Exception {
     SignedTransaction signed = signedTransaction();
     try (RpcStub primary = RpcStub.timeout(); RpcStub secondary = RpcStub.timeout()) {
-      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri());
+      Web3jChainGateway gateway = gateway(primary.uri(), secondary.uri(), SHORT_READ_TIMEOUT);
 
       ChainGatewayException failure =
           assertThrows(ChainGatewayException.class, () -> gateway.broadcast(signed));
@@ -137,6 +139,10 @@ class Web3jChainGatewayFailoverTest {
   }
 
   private static Web3jChainGateway gateway(URI primary, URI secondary) {
+    return gateway(primary, secondary, RPC_TIMEOUT);
+  }
+
+  private static Web3jChainGateway gateway(URI primary, URI secondary, Duration readTimeout) {
     ChainConfiguration configuration =
         new ChainConfiguration(
             ChainProfile.LOCAL,
@@ -151,7 +157,7 @@ class Web3jChainGatewayFailoverTest {
         configuration,
         PRIVATE_KEY,
         RPC_TIMEOUT,
-        RPC_TIMEOUT,
+        readTimeout,
         Clock.fixed(Instant.parse("2026-08-11T00:00:00Z"), ZoneOffset.UTC));
   }
 
