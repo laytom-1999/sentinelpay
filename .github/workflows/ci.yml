@@ -18,13 +18,15 @@ jobs:
         working-directory: backend
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-jdk: false
+          problem-matcher: true
       - name: Install Foundry for integration-test bytecode
         uses: foundry-rs/foundry-toolchain@v1
         with:
@@ -43,13 +45,15 @@ jobs:
         working-directory: backend
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-jdk: false
+          problem-matcher: true
       - name: Run the contracted mock evaluation
         run: mvn -B -pl agent -am test -Dtest=AgentEvaluationTest -Dsurefire.failIfNoSpecifiedTests=false
 
@@ -58,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
         with:
@@ -75,9 +79,9 @@ jobs:
         working-directory: frontend
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -96,6 +100,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Inspect k6 script
         run: docker run --rm -v "$PWD/load-tests:/work" grafana/k6:2.1.0 inspect /work/sentinelpay-api.js

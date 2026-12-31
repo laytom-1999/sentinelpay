@@ -77,8 +77,8 @@ not include Grafana source code, and does not imply Grafana Labs endorsement of 
 
 ## GitHub Actions
 
-The workflow remotely references `actions/checkout@v4`, `actions/setup-java@v4`,
-`actions/setup-node@v4`, and `foundry-rs/foundry-toolchain@v1`. Their source is not vendored into
+The workflow remotely references `actions/checkout@v7`, `actions/setup-java@v6`,
+`actions/setup-node@v7`, and `foundry-rs/foundry-toolchain@v1`. Their source is not vendored into
 SentinelPay. The `actions/*` tools are MIT licensed; `foundry-toolchain` is available under
 Apache-2.0 OR MIT. Normal remote workflow references do not change the SentinelPay root license.
 
